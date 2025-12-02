@@ -15,27 +15,21 @@ public:
     MathVector<T> operator+(const MathVector<T>& other) const;
     MathVector<T> operator-(const MathVector<T>& other) const;
 
-    //MathVector& operator+=(const MathVector<T>& other);
-    //MathVector& operator-=(const MathVector<T>& other);
     MathVector& operator=(const MathVector<T>& other);
 
     T operator*(const MathVector<T>& other) const;
     MathVector<T> operator*(T scalar) const;
-    //MathVector& operator*=(const T& other);
 
-    //friend MathVector<T> operator*(const MathVector<T>&, const T&);
-    //friend MathVector<T> operator*(const T&, const MathVector<T>&);
-
-    bool operator==(const MathVector<T>& other);
-    bool operator!=(const MathVector<T>& other);
+    bool operator==(const MathVector<T>& other) const;
+    bool operator!=(const MathVector<T>& other) const;
 
     friend std::ostream& operator<<(std::ostream& os, const MathVector<T>& vec) {
-        os << "MathVector[";
+        os << "(";
         for (int i = 0; i < vec.size(); ++i) {
             os << vec[i];
             if (i < vec.size() - 1) os << ", ";
         }
-        os << "]";
+        os << ")";
 
         return os;
     }
@@ -93,13 +87,13 @@ MathVector<T> MathVector<T>::operator-(const MathVector<T>&other) const
 template <typename T>
 T MathVector<T>::operator*(const MathVector<T>&other) const
 {
-    T result;
     if (this->size() != other.size()) {
-        throw std::invalid_argument("Vectors must have same size");
+        throw std::logic_error("Vectors must have same size");
     }
-
+    
+    T result = T();
     for (int i = 0; i < other.size(); ++i) {
-        result += (*this)[i] - other[i];
+        result += (*this)[i] * other[i];
     }
 
     return result;
@@ -116,29 +110,16 @@ MathVector<T> MathVector<T>::operator*(T scalar) const {
 }
 
 template <typename T>
-MathVector<T>& MathVector<T>::operator=(const MathVector<T>&other)
+MathVector<T>& MathVector<T>::operator=(const MathVector<T>& other)
 {
-    if(this != &other){
-        if (this->_size != other._size)
-        {
-            delete[] this->_data;
-            this->_data = new T[other._size];
-        }
-        else if (!this->_data)
-        {
-            this->_data = new T[other._size];
-        }
-
-        for (int i = 0; i < this->_size; ++i)
-        {
-            this->_data[i] = other._data[i];
-        }
+    if (this != &other) {
+        this->TVector<T>::operator=(other);
     }
     return *this;
 }
 
 template<typename T>
-bool MathVector<T>::operator==(const MathVector<T>& other) {
+bool MathVector<T>::operator==(const MathVector<T>& other) const {
     if (this->size() != other.size()) {
         return false;
     }
@@ -153,7 +134,7 @@ bool MathVector<T>::operator==(const MathVector<T>& other) {
 }
 
 template<typename T>
-bool MathVector<T>::operator!=(const MathVector<T>& other) {
+bool MathVector<T>::operator!=(const MathVector<T>& other) const {
     return (!(*this == other));
 }
 

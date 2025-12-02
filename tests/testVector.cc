@@ -107,3 +107,73 @@ TEST(TestVector, is_insert_correct)
     EXPECT_EQ(vec.size(), expected.size());
     EXPECT_TRUE(vec == expected);
 }
+
+TEST(TestVectorIt, can_read) {
+    TVector<int> vec(0);
+
+    for (int i = 0; i < 10; ++i) {
+        vec.push_back(i + 1);
+    }
+
+    int expected_val = 1;
+
+    for (TVector<int>::Iterator it = vec.begin(); it != vec.end(); ++it) {
+        EXPECT_EQ(*it, expected_val);
+        expected_val++;
+    }
+}
+
+TEST(TestVectorIt, can_write) {
+    TVector<int> vec(0);
+    vec.push_back(2);
+    vec.push_back(3);
+    vec.push_back(6);
+    vec.push_back(9);
+    vec.push_back(0);
+    EXPECT_EQ(vec.size(), 5);
+
+    int expected_val = 1;
+    for (TVector<int>::Iterator it = vec.begin(); it != vec.end(); it++) {
+        *it = expected_val++;
+    }
+    EXPECT_EQ(vec.size(), 5);
+
+    expected_val = 1;
+
+    for (TVector<int>::Iterator it = vec.begin(); it != vec.end(); it++) {
+        EXPECT_EQ(*it, expected_val);
+        ++expected_val;
+    }
+    EXPECT_EQ(vec.size(), 5);
+}
+
+TEST(TestVectorIt, is_empty_correct) {
+    TVector<int> vec(0);
+
+    int number_of_iterations = 0;
+
+    EXPECT_NO_THROW (
+        for (TVector<int>::Iterator it = vec.begin(); it != vec.end(); it++) {
+            *it = 0;
+            ++number_of_iterations;
+        }
+    );
+    EXPECT_EQ(number_of_iterations, 0);
+}
+
+TEST(TestVectorIt, is_reiterator_correct) {
+    TVector<int> vec{1, 2, 3, 4, 5};
+    
+    TVector<int>::Iterator it = vec.begin();
+    ++it;
+    EXPECT_EQ(*it, 2);
+    
+    --it;
+    EXPECT_EQ(*it, 1);
+    
+    ++it; ++it;
+    EXPECT_EQ(*it, 3);
+    
+    --it;
+    EXPECT_EQ(*it, 2);
+}

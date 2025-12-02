@@ -3,10 +3,7 @@
 
 #define STEP_CAPACITY 15
 
-//enum State { empty, busy, deleted };
-
 template <class T> class TVector;
-//template <class T> std::ostream& operator<<(std::ostream& out, const TVector<T>& dmass);
 
 template <class T>
 class TVector {
@@ -15,8 +12,6 @@ protected:
     int _capacity;
     int _size;
 
-    //State* _states;
-    //int _deleted;
 public:
     TVector();
     TVector(const TVector& other);
@@ -41,8 +36,8 @@ public:
 
     bool operator==(const TVector& other) const;
 
-    inline T& operator[](int pos) noexcept;
-    inline const T& operator[](int pos) const noexcept;
+    inline T& operator[](int pos);
+    inline const T& operator[](int pos) const;
 
     //Functional
     void erase(int pos, int count = 1);
@@ -54,29 +49,30 @@ public:
 
     void reset_memory(int new_size);
 
-    //friend std::ostream& operator <<<T>(std::ostream& out, const TVector<T>& dmass);
+    class Iterator {
+    private:
+        T* _current;
+    public:
+        Iterator();
+        Iterator(T* pos);
+        Iterator(const Iterator& other);
+
+        Iterator& operator=(const Iterator& other);
+        T& operator*() const;
+
+        bool operator==(const Iterator& other) const;
+        bool operator!=(const Iterator& other) const;
+
+        Iterator& operator++();
+        Iterator operator++(int);
+
+        Iterator& operator--();
+        Iterator operator--(int);
+    };
+
+    Iterator begin() noexcept { return Iterator(_data); }
+    Iterator end() noexcept { return Iterator(_data + _size); }
 };
-
-// template<typename T>
-// friend std::ostream& operator<<(std::ostream& os, const TVector<T>& vec) {
-//     os << "Vector[";
-//     for (int i = 0; i < vec.size(); ++i) {
-//         os << vec[i];
-//         if (i < vec.size() - 1) os << ", ";
-//     }
-//     os << "]";
-
-//     return os;
-// }
-    
-// template<typename T>
-// friend std::istream& operator>>(std::istream& is, TVector<T>& vec) {
-//     for (int i = 0; i < vec.size(); ++i) {
-//         is >> vec[i];
-//     }
-
-//     return is;
-// }
 
 template <typename T>
 TVector<T>::TVector(): _data(nullptr), _size(0), _capacity(0)
@@ -119,8 +115,8 @@ TVector<T>::TVector(int size){
 template <typename T>
 TVector<T>::TVector(std::initializer_list<T> data)
 {
-    _capacity = (_size + STEP_CAPACITY) / STEP_CAPACITY * STEP_CAPACITY;
     _size = data.size();
+    _capacity = (_size + STEP_CAPACITY) / STEP_CAPACITY * STEP_CAPACITY;
     _data = new T[_capacity];
     for (int i = 0; i < _size; ++i)
     {
@@ -156,21 +152,27 @@ inline int TVector<T>::capacity() const noexcept
 }
 
 template <typename T>
-inline T& TVector<T>::operator[](int pos) noexcept
+inline T& TVector<T>::operator[](int pos)
 {
+    if (pos < 0 || pos >= _size) {
+        throw std::out_of_range("index out of range");
+    }
     return _data[pos];
 }
 
 template <typename T>
-inline const T& TVector<T>::operator[](int pos) const noexcept
+inline const T& TVector<T>::operator[](int pos) const
 {
+    if (pos < 0 || pos >= _size) {
+        throw std::out_of_range("index out of range");
+    }
     return _data[pos];
 }
 
 template <typename T>
 TVector<T>& TVector<T>::operator=(const TVector& other) noexcept
 {
-    if (this != other){
+    if (this != &other){
         delete[] _data;
         _size = other._size;
         _capacity = other._capacity;
@@ -210,18 +212,16 @@ inline T&TVector<T>::back() const
 template <typename T>
 bool TVector<T>::operator==(const TVector& other) const
 {
-    std::cout<< "Testttt" << std::endl;
+    //std::cout<< "Testttt" << std::endl;
     if (_size != other._size) return false;
     for (int i = 0; i < _size; ++i) 
     {
-        std::cout << "operator: " << i << " , " << _data[i] << " " << other._data[i] << std::endl;
+        //std::cout << "operator: " << i << " , " << _data[i] << " " << other._data[i] << std::endl;
         if (_data[i] != other._data[i]) return false;
     }
     return true;
 }
 
-
-//ERASING
 template <typename T>
 void TVector<T>::erase(int pos, int count)
 {
@@ -252,8 +252,6 @@ void TVector<T>::pop_back()
     reset_memory(_size);
 }
 
-
-//INSERTING
 template <typename T>
 void TVector<T>::push_front(T value)
 {
@@ -296,9 +294,78 @@ void TVector<T>::insert(int pos, T value)
 template <typename T>
 void TVector<T>::reset_memory(int new_size)
 {
-    int new_capacity = (new_size + STEP_CAPACITY) / STEP_CAPACITY * STEP_CAPACITY;
-    if (new_capacity != _capacity)
+    int new_capacity = (new_size + STEP_CAPACITY - 1) / STEP_CAPACITY * STEP_CAPACITY;
+
+    if (new_capacity > _capacity || new_capacity < _capacity - STEP_CAPACITY)
     {
+        T* new_data = new T[new_capacity];
+
+        int elements_to_copy = (new_size < _size) ? new_size : _size;
+        for (int i = 0; i < elements_to_copy; ++i)
+        {
+            new_data[i] = _data[i];
+        }
+
+        delete[] _data;
+        _data = new_data;
         _capacity = new_capacity;
     }
+
+    _size = new_size;
+}
+
+template <typename T>
+TVector<T>::Iterator::Iterator() : _current(nullptr) {}
+
+template <typename T>
+TVector<T>::Iterator::Iterator(T* pos) : _current(pos) {}
+
+template <typename T>
+TVector<T>::Iterator::Iterator(const Iterator& other) : _current(other._current) {}
+
+template <typename T>
+typename TVector<T>::Iterator& TVector<T>::Iterator::operator=(const Iterator& other) {
+    _current = other._current;
+    return *this;
+}
+
+template <typename T>
+T& TVector<T>::Iterator::operator*() const {
+    return *_current;
+}
+
+template <typename T>
+bool TVector<T>::Iterator::operator==(const Iterator& other) const {
+    return _current == other._current;
+}
+
+template <typename T>
+bool TVector<T>::Iterator::operator!=(const Iterator& other) const {
+    return _current != other._current;
+}
+
+template <typename T>
+typename TVector<T>::Iterator TVector<T>::Iterator::operator++(int) {
+    Iterator temp = *this;
+    ++_current;
+    return temp;
+}
+
+template <typename T>
+typename TVector<T>::Iterator& TVector<T>::Iterator::operator++() {
+    ++_current;
+    return *this;
+}
+
+template <typename T>
+typename TVector<T>::Iterator TVector<T>::Iterator::operator--(int) {
+    Iterator temp = *this;
+    --_current;
+    return temp;
+}
+
+template <typename T>
+typename TVector<T>::Iterator& TVector<T>::Iterator::operator--() {
+    --_current;
+    return *this;
 }

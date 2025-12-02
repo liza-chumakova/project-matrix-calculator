@@ -20,6 +20,7 @@ public:
 
     int getRows() const;
     int getCols() const;
+
     T& element(int row, int col);
     const T& element(int row, int col) const;
     MathVector<T>& operator[](int row);
@@ -27,7 +28,7 @@ public:
     Matrix<T> operator+(const Matrix<T>& other) const;
     Matrix<T> operator-(const Matrix<T>& other) const;
     Matrix<T> operator*(const Matrix<T>& other) const;
-    Matrix<T> operator*(T scalar) const;
+    Matrix<T> operator*(const T scalar) const;
 
     bool operator==(const Matrix& other) const;
 
@@ -104,6 +105,7 @@ Matrix<T>& Matrix<T>::operator=(const Matrix& other) {
     for (int i = 0; i < other._rows; ++i) {
         _data[i] = other._data[i];
     }
+    return *this;
 }
 
 template<typename T>
@@ -118,38 +120,81 @@ int Matrix<T>::getCols() const {
 
 template<typename T>
 T& Matrix<T>::element(int row, int col) {
+    if (row < 0 || row >= _rows || col < 0 || col >= _cols) {
+        throw std::out_of_range("Matrix index out of range");
+    }
+
     return _data[row][col];
 }
 
 template<typename T>
 const T& Matrix<T>::element(int row, int col) const {
+    if (row < 0 || row >= _rows || col < 0 || col >= _cols) {
+        throw std::out_of_range("Matrix index out of range");
+    }
+
     return _data[row][col];
 }
 
 template<typename T>
 Matrix<T> Matrix<T>::operator+(const Matrix<T>& other) const {
+    if (_rows != other._rows || _cols != other._cols) {
+        throw std::invalid_argument("Matrices must have same dimensions for addition");
+    }
+
     Matrix<T> result(_rows, _cols);
+    for (int i = 0; i < _rows; ++i) {
+        for (int j = 0; j < _cols; ++j) {
+            result._data[i][j] = _data[i][j] + other._data[i][j];
+        }
+    }
 
     return result;
 }
 
 template<typename T>
 Matrix<T> Matrix<T>::operator-(const Matrix<T>& other) const {
+    if (_rows != other._rows || _cols != other._cols) {
+        throw std::invalid_argument("Matrices must have same dimensions for subtraction");
+    }
+
     Matrix<T> result(_rows, _cols);
+    for (int i = 0; i < _rows; ++i) {
+        for (int j = 0; j < _cols; ++j) {
+            result._data[i][j] = _data[i][j] - other._data[i][j];
+        }
+    }
 
     return result;
 }
 
 template<typename T>
 Matrix<T> Matrix<T>::operator*(const Matrix<T>& other) const {
+    if (_cols != other._rows) {
+        throw std::invalid_argument("Matrix dimensions don't match for multiplication");
+    }
+
     Matrix<T> result(_rows, other._cols);
+    for (int i = 0; i < _rows; ++i) {
+        for (int j = 0; j < other._cols; ++j) {
+            result._data[i][j] = T();
+            for (int k = 0; k < _cols; ++k) {
+                result._data[i][j] += _data[i][k] * other._data[k][j];
+            }
+        }
+    }
 
     return result;
 }
 
 template<typename T>
-Matrix<T> Matrix<T>::operator*(T scalar) const {
+Matrix<T> Matrix<T>::operator*(const T scalar) const {
     Matrix<T> result(_rows, _cols);
+        for (int i = 0; i < _rows; ++i) {
+            for (int j = 0; j < _cols; ++j) {
+                result._data[i][j] = _data[i][j] * scalar;
+            }
+        }
 
     return result;
 }

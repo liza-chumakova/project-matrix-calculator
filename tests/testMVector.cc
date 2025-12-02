@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-TEST(TestVector, can_create_with_default_construct) {
+TEST(TestMVector, can_create_with_default_construct) {
     // Arrange & Act
     MathVector<int> vec;
     //ASSERT_NO_THROW(MathVector<int> vec);
@@ -13,7 +13,7 @@ TEST(TestVector, can_create_with_default_construct) {
     EXPECT_EQ(vec.data(), nullptr);
 }
 
-TEST(TestVector, can_create_with_constructor_by_size) {
+TEST(TestMVector, can_create_with_constructor_by_size) {
     // Arrange & Act
     MathVector<int> vec(18);
 
@@ -23,7 +23,7 @@ TEST(TestVector, can_create_with_constructor_by_size) {
     EXPECT_NE(vec.data(), nullptr);
 }
 
-TEST(TestVector, can_create_with_copying_constructor) {
+TEST(TestMVector, can_create_with_copying_constructor) {
     // Arrange & Act
     MathVector<int> vec({1, 2, 3, 4, 5});
     MathVector<int> vec1(vec);
@@ -33,7 +33,7 @@ TEST(TestVector, can_create_with_copying_constructor) {
     EXPECT_EQ(vec, vec1);
 }
 
-TEST(TestVector, can_create_with_constructor_by_initializer_list) {
+TEST(TestMVector, can_create_with_constructor_by_initializer_list) {
     // Arrange & Act
     MathVector<int> vec({1, 2, 3, 4, 5});
     //Assert
@@ -47,7 +47,7 @@ TEST(TestVector, can_create_with_constructor_by_initializer_list) {
     }
 }
 
-TEST(TestVector, is_add_correct)
+TEST(TestMVector, is_add_correct)
 {
     MathVector<int> vec1({1, 2, 3, 4, 5});
     MathVector<int> vec2({1, 2, 3, 4, 5});
@@ -58,7 +58,7 @@ TEST(TestVector, is_add_correct)
     EXPECT_EQ(vecRes, expected);
 }
 
-TEST(TestVector, is_sub_correct)
+TEST(TestMVector, is_sub_correct)
 {
     MathVector<int> vec1({2, 3, 4, 5, 6});
     MathVector<int> vec2({1, 2, 3, 4, 5});
@@ -69,7 +69,7 @@ TEST(TestVector, is_sub_correct)
     EXPECT_EQ(vecRes, expected);
 }
 
-TEST(TestVector, is_mult_correct)
+TEST(TestMVectorv, is_mult_correct)
 {
     MathVector<int> vec1({2, 3, 4});
     MathVector<int> vec2({1, 2, 3});
@@ -85,13 +85,13 @@ TEST(TestVector, is_mult_on_scalar_correct)
     MathVector<int> vec1({2, 3, 4});
     MathVector<int> expected({6, 9, 12});
     int num = 3;
-    int Res;
+    MathVector<int> Res;
     Res = vec1 * num;
 
     EXPECT_EQ(Res, expected);
 }
 
-TEST(TestVector, is_comparison_correct)
+TEST(TestMVector, is_comparison_correct)
 {
     MathVector<int> vec1({2, 3, 4});
     MathVector<int> vec2({2, 3, 4});
