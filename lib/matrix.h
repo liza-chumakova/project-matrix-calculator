@@ -3,16 +3,18 @@
 #include "mathVector.h"
 
 template<typename T>
-class Matrix : protected MathVector<T> {
+class Matrix : protected MathVector<MathVector<T>> {
 protected:
     int _rows;
     int _cols;
-    MathVector<T>* _data;
+    using MathVector<MathVector<T>>::_data;
 
 public:
     Matrix();
     Matrix(int rows, int cols);
     Matrix(const Matrix& other);
+    //конструктор по вектору векторов
+    Matrix(const MathVector<MathVector<T>>& mathVec);
     Matrix(std::initializer_list<std::initializer_list<T>> list);
     ~Matrix();
 
@@ -31,6 +33,7 @@ public:
     Matrix<T> operator*(const T scalar) const;
 
     bool operator==(const Matrix& other) const;
+    bool operator!=(const Matrix& other) const;
 
     template<typename U>
     friend std::ostream& operator<<(std::ostream& os, const Matrix<U>& matrix);
@@ -40,29 +43,54 @@ public:
 };
 
 template<typename T>
-Matrix<T>::Matrix() : _rows(0), _cols(0), _data(nullptr) {}
-
-template<typename T>
-Matrix<T>::Matrix(int rows, int cols) : _rows(rows), _cols(cols), _data(new MathVector<T>[rows]) {
-    for (int i = 0; i < _rows; ++i) {
-        _data[i] = MathVector<T>(cols);
-    }
+Matrix<T>::Matrix() : _rows(0), _cols(0) {
+    _data = nullptr;
 }
 
 template<typename T>
-Matrix<T>::Matrix(const Matrix& other) : _rows(other._rows), _cols(other._cols), _data(new MathVector<T>[other._rows]) {
+Matrix<T>::Matrix(int rows, int cols) : _rows(rows), _cols(cols) {
+    _data = new MathVector<T>[rows];
+    for (int i = 0; i < _rows; ++i) {
+        _data[i] = MathVector<T>(cols);
+    }
+    // for (int i = 0; i < rows; ++i) {
+    //     (*this)[i] = MathVector<T>(cols);
+    // }
+    // this->_size = rows;
+    // this->_capacity = rows;
+    // this->_data = new MathVector<T>[rows];
+    // for (int i = 0; i < rows; ++i) {
+    //     this->_data[i] = MathVector<T>(cols);
+    // }
+}
+
+template<typename T>
+Matrix<T>::Matrix(const Matrix& other) : _rows(other._rows), _cols(other._cols) {
+    _data = new MathVector<T>[other._rows];
     for (int i = 0; i < other._rows; ++i) {
         _data[i] = other._data[i];
     }
 }
 
 template<typename T>
-MathVector<T>& Matrix<T>::operator[](int row) {
-    if (row < 0 || row >= _rows) {
-        throw std::out_of_range("Matrix row index out of range");
+Matrix<T>::Matrix(const MathVector<MathVector<T>>& mathVec) : MathVector<MathVector<T>>(mathVec) 
+{
+    //вектор не пустой
+    if (mathVec.size() == 0) {
+        _rows = 0;
+        _cols = 0;
+        return;
     }
-
-    return _data[row];
+    
+    _rows = mathVec.size();
+    _cols = mathVec[0].size();
+    
+    // все строки матрицы имеют одинаковую длину
+    for (int i = 1; i < _rows; ++i) {
+        if (mathVec[i].size() != _cols) {
+            throw std::logic_error("All rows must have the same number of columns");
+        }
+    }
 }
 
 template<typename T>
@@ -90,21 +118,24 @@ Matrix<T>::Matrix(std::initializer_list<std::initializer_list<T>> list) {
 
 template<typename T>
 Matrix<T>::~Matrix() {
-    delete[] _data;
+    //delete[] _data;
 }
 
 template<typename T>
 Matrix<T>& Matrix<T>::operator=(const Matrix& other) {
+    // this->MathVector<MathVector<T>>::operator=(other);
+    // return *this;
+
     delete[] _data;
     _data = nullptr;
-    _rows = 0;
-    _cols = 0;
+
     _data = new MathVector<T>[other._rows];
-    _rows = other._rows;
-    _cols = other._cols;
     for (int i = 0; i < other._rows; ++i) {
         _data[i] = other._data[i];
     }
+    _rows = other._rows;
+    _cols = other._cols;
+
     return *this;
 }
 
@@ -137,15 +168,25 @@ const T& Matrix<T>::element(int row, int col) const {
 }
 
 template<typename T>
+MathVector<T>& Matrix<T>::operator[](int row) {
+    if (row < 0 || row >= _rows) {
+        throw std::out_of_range("Matrix row index out of range");
+    }
+
+    return _data[row];
+}
+
+template<typename T>
 Matrix<T> Matrix<T>::operator+(const Matrix<T>& other) const {
     if (_rows != other._rows || _cols != other._cols) {
-        throw std::invalid_argument("Matrices must have same dimensions for addition");
+        throw std::logic_error("Matrices must have same dimensions for addition");
     }
 
     Matrix<T> result(_rows, _cols);
     for (int i = 0; i < _rows; ++i) {
         for (int j = 0; j < _cols; ++j) {
-            result._data[i][j] = _data[i][j] + other._data[i][j];
+            //result._data[i][j] = _data[i][j] + other._data[i][j];
+            result.element(i, j) = element(i, j) + other.element(i, j);
         }
     }
 
@@ -155,7 +196,7 @@ Matrix<T> Matrix<T>::operator+(const Matrix<T>& other) const {
 template<typename T>
 Matrix<T> Matrix<T>::operator-(const Matrix<T>& other) const {
     if (_rows != other._rows || _cols != other._cols) {
-        throw std::invalid_argument("Matrices must have same dimensions for subtraction");
+        throw std::logic_error("Matrices must have same dimensions for subtraction");
     }
 
     Matrix<T> result(_rows, _cols);
@@ -171,7 +212,7 @@ Matrix<T> Matrix<T>::operator-(const Matrix<T>& other) const {
 template<typename T>
 Matrix<T> Matrix<T>::operator*(const Matrix<T>& other) const {
     if (_cols != other._rows) {
-        throw std::invalid_argument("Matrix dimensions don't match for multiplication");
+        throw std::logic_error("Matrix dimensions don't match for multiplication");
     }
 
     Matrix<T> result(_rows, other._cols);
@@ -202,17 +243,25 @@ Matrix<T> Matrix<T>::operator*(const T scalar) const {
 template <typename T>
 bool Matrix<T>::operator==(const Matrix& other) const
 {
-    //std::cout<< "Testttt" << std::endl;
+    std::cout<< "Testttt this: " << (const void *)_data << std::endl;
+    std::cout<< "Testttt other: " << (const void *)other._data << std::endl;
     if (_rows != other._rows) return false;
     if (_cols != other._cols) return false;
     for (int i = 0; i < _cols; ++i) 
     {
         for (int j = 0; j < _rows; ++j) {
+            std::cout<< "Testttt " << i << " " << j << "<<<<" << std::endl;
             if (_data[i][j] != other._data[i][j]) return false;
         }
         //std::cout << "operator: " << i << " , " << _data[i] << " " << other._data[i] << std::endl;
     }
     return true;
+}
+
+template <typename T>
+bool Matrix<T>::operator!=(const Matrix& other) const
+{
+    return (!(*this == other));
 }
 
 template<typename T>

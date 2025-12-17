@@ -17,10 +17,45 @@ TEST(MatrixTest, can_create_by_size_constructor) {
 
 
 TEST(MatrixTest, can_create_by_init_list) {
-    Matrix<int> mat({{1, 1, 1}, {2, 2, 2}, {3, 3, 3}});
+    Matrix<int> mat({{1, 1, 1}, 
+                     {2, 2, 2}, 
+                     {3, 3, 3}});
 
     EXPECT_EQ(mat.getRows(), 3);
     EXPECT_EQ(mat.getCols(), 3);
+
+    EXPECT_EQ(mat.element(0, 0), 1);
+    EXPECT_EQ(mat.element(0, 1), 1);
+    EXPECT_EQ(mat.element(0, 2), 1);
+    EXPECT_EQ(mat.element(1, 0), 2);
+    EXPECT_EQ(mat.element(1, 1), 2);
+    EXPECT_EQ(mat.element(1, 2), 2);
+    EXPECT_EQ(mat.element(2, 0), 3);
+    EXPECT_EQ(mat.element(2, 1), 3);
+    EXPECT_EQ(mat.element(2, 2), 3);
+}
+
+TEST(MatrixTest, can_create_by_vector_of_vectors_constructor) {
+    MathVector<MathVector<int>> mathVec = {
+        {1, 1, 1},
+        {2, 2, 2},
+        {3, 3, 3}
+    };
+
+    Matrix<int> mat(mathVec);
+
+    EXPECT_EQ(mat.getRows(), 3);
+    EXPECT_EQ(mat.getCols(), 3);
+
+    EXPECT_EQ(mat.element(0, 0), 1);
+    EXPECT_EQ(mat.element(0, 1), 1);
+    EXPECT_EQ(mat.element(0, 2), 1);
+    EXPECT_EQ(mat.element(1, 0), 2);
+    EXPECT_EQ(mat.element(1, 1), 2);
+    EXPECT_EQ(mat.element(1, 2), 2);
+    EXPECT_EQ(mat.element(2, 0), 3);
+    EXPECT_EQ(mat.element(2, 1), 3);
+    EXPECT_EQ(mat.element(2, 2), 3);
 }
 
 TEST(MatrixTest, is_add_correct)
@@ -35,12 +70,18 @@ TEST(MatrixTest, is_add_correct)
 
 TEST(MatrixTest, check_operator_prisv) {
     Matrix<int> mat1({{1, 1, 1}, {2, 2, 2}, {3, 3, 3}});
+    std::cout << "Testttt1" << std::endl;
     Matrix<int> mat2({{1, 1, 1}, {2, 2, 2}, {3, 3, 3}});
+    std::cout << "Testttt2" << std::endl;
     Matrix<int> expected({{2, 2, 2}, {4, 4, 4}, {6, 6, 6}});
+    std::cout << "Testttt3" << std::endl;
     Matrix<int> matRes(3, 3);
+    std::cout << "Testttt4" << std::endl;
     matRes = mat1 + mat2;
+    std::cout << "Testttt5" << std::endl;
 
-    EXPECT_EQ(matRes, expected);
+    EXPECT_TRUE(matRes == expected);
+    std::cout << "Testttt6" << std::endl;
 }
 
 TEST(MatrixTest, is_sub_correct)

@@ -65,13 +65,18 @@ public:
 
         Iterator& operator++();
         Iterator operator++(int);
+        Iterator& operator+=(int);
 
         Iterator& operator--();
         Iterator operator--(int);
+        Iterator& operator-=(int);
     };
 
     Iterator begin() noexcept { return Iterator(_data); }
     Iterator end() noexcept { return Iterator(_data + _size); }
+
+    Iterator rbegin() noexcept { return Iterator(_data + _size - 1); }
+    Iterator rend() noexcept { return Iterator(_data - 1); }
 };
 
 template <typename T>
@@ -102,7 +107,7 @@ TVector<T>::TVector(const T* arr, int n){
 }
 
 template <typename T>
-TVector<T>::TVector(int size){
+TVector<T>::TVector(int size) : _data(nullptr), _capacity(0), _size(0){
     _capacity = (size + STEP_CAPACITY) / STEP_CAPACITY * STEP_CAPACITY;
     _size = size;
     _data = new T[_capacity];
@@ -127,10 +132,12 @@ TVector<T>::TVector(std::initializer_list<T> data)
 template <typename T>
 TVector<T>::~TVector()
 {
-    if(_data!= nullptr)
-    {
+    if (_data != nullptr) {
         delete[] _data;
+        _data = nullptr;
     }
+    _size = 0;
+    _capacity = 0;
 }
 
 template <typename T>
@@ -358,6 +365,12 @@ typename TVector<T>::Iterator& TVector<T>::Iterator::operator++() {
 }
 
 template <typename T>
+typename TVector<T>::Iterator& TVector<T>::Iterator::operator+=(int delta) {
+    _current += delta;
+    return *this;
+}
+
+template <typename T>
 typename TVector<T>::Iterator TVector<T>::Iterator::operator--(int) {
     Iterator temp = *this;
     --_current;
@@ -367,5 +380,11 @@ typename TVector<T>::Iterator TVector<T>::Iterator::operator--(int) {
 template <typename T>
 typename TVector<T>::Iterator& TVector<T>::Iterator::operator--() {
     --_current;
+    return *this;
+}
+
+template <typename T>
+typename TVector<T>::Iterator& TVector<T>::Iterator::operator-=(int delta) {
+    _current -= delta;
     return *this;
 }

@@ -177,3 +177,5 @@ TEST(TestVectorIt, is_reiterator_correct) {
     --it;
     EXPECT_EQ(*it, 2);
 }
+
+//добавить проверку реверсивного итератора

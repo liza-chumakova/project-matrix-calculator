@@ -6,6 +6,7 @@
 template <typename T>
 class MathVector : public TVector<T> {
 public:
+    using TVector<T>::_data;
     MathVector(const T* data, int n);
     MathVector(std::initializer_list<T> data);
     MathVector(int n);
